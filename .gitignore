@@ -1,0 +1,96 @@
+# .gitignore - Git ignore rules for Vehicle Counting Project
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+traffic.db
+instance/traffic.db
+
+# Uploads & Temp Files
+uploads/*.mp4
+uploads/*.avi
+uploads/*.mov
+uploads/*.mkv
+uploads/yt_temp.*
+*.part
+*.ytdl
+
+# Models
+models/*.pt
+models/*.pth
+yolov8m.pt
+best.pt
+
+# Cache & Logs
+*.log
+*.cache
+.cache/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Reports
+*.xlsx
+*.pdf
+laporan_*.xlsx
+laporan_*.pdf
+
+# Configuration (but keep examples)
+.env
+!.env.example
+.env.*.local
+
+# Node modules (if using frontend build tools)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Distribution
+dist/
+build/
+*.whl

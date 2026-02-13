@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Live Counting - Vehicle Counter</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --primary-light: #38bdf8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #06b6d4;
+            --dark: #1e293b;
+            --light: #f0f9ff;
+            --gray: #64748b;
+        }
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e0f2fe 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+        
+        /* Navigation */
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.3);
+            padding: 0.75rem 0;
+        }
+        
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white !important;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.5rem;
+            margin: 0 0.25rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        
+        /* Stats Cards */
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.1);
+            transition: all 0.3s;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.15);
+        }
+        
+        .stat-card.up { border-top-color: var(--success); }
+        .stat-card.down { border-top-color: var(--primary); }
+        
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 0.75rem;
+        }
+        
+        .stat-card.up .stat-icon {
+            background: linear-gradient(135deg, #34d399, var(--success));
+        }
+        
+        .stat-card.down .stat-icon {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        }
+        
+        .stat-card .stat-icon:not(.up, .down) {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        }
+        
+        .count-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0.5rem 0;
+        }
+        
+        .count-label {
+            font-size: 0.85rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+        
+        /* Video Section */
+        .video-wrapper {
+            position: relative;
+            background: #000;
+            border-radius: 1rem;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.15);
+        }
+        
+        .video-feed {
+            width: 100%;
+            height: auto;
+            display: block;
+            min-height: 400px;
+        }
+        
+        .video-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            color: white;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        }
+        
+        .video-placeholder i {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.6;
+        }
+        
+        .source-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 10;
+        }
+        
+        .live-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.1);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            color: white;
+            border: none;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 1.25rem;
+        }
+        
+        /* Tabs */
+        .nav-pills .nav-link {
+            color: var(--dark);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+        }
+        
+        .nav-pills .nav-link:not(.active) {
+            color: var(--dark);
+            background: #f0f9ff;
+        }
+        
+        .nav-pills .nav-link:not(.active):hover {
+            background: #e0f2fe;
+        }
+        
+        /* Form Controls */
+        .form-control, .form-select {
+            background: #f0f9ff;
+            border: 2px solid #e0f2fe;
+            color: var(--dark);
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background: white;
+            border-color: var(--primary);
+            color: var(--dark);
+            box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.15);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            border: none;
+            font-weight: 600;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            border: none;
+            font-weight: 600;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            border: none;
+            font-weight: 600;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+        
+        /* Table */
+        .table {
+            margin: 0;
+        }
+        
+        .table thead th {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            border: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.03em;
+            padding: 0.875rem 1rem;
+        }
+        
+        .table tbody td {
+            padding: 0.875rem 1rem;
+            vertical-align: middle;
+            border-color: #e2e8f0;
+            color: var(--dark);
+        }
+        
+        .table tbody tr:hover {
+            background: #f0f9ff;
+        }
+        
+        .badge-up {
+            background: linear-gradient(135deg, #34d399, var(--success));
+            color: white;
+            padding: 0.4rem 0.75rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .badge-down {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            padding: 0.4rem 0.75rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            .count-number {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="{{ url_for('count_page') }}">
+                <i class="fas fa-car-side me-2"></i>Vehicle Counter
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('count_page') }}">
+                            <i class="fas fa-video me-2"></i>Live Counting
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-chart-bar me-2"></i>Dashboard
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+        
+        <!-- Stats Overview -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--primary-light), var(--primary));">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="count-number" id="total-vehicles">0</div>
+                    <div class="count-label">Total Kendaraan</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card up">
+                    <div class="stat-icon">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="count-number" id="total-up">0</div>
+                    <div class="count-label">Kendaraan Naik</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card down">
+                    <div class="stat-icon">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="count-number" id="total-down">0</div>
+                    <div class="count-label">Kendaraan Turun</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--primary-light), var(--primary));">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="count-number" style="font-size: 1.5rem;" id="live-time">00:00:00</div>
+                    <div class="count-label">Waktu Real-time</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Video Feed -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div><i class="fas fa-video me-2"></i>Live Video Feed</div>
+                            <div>
+                                <button class="btn btn-sm btn-success me-2" onclick="resetCounter()">
+                                    <i class="fas fa-sync-alt me-1"></i>Reset
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="stopProcessing()">
+                                    <i class="fas fa-stop me-1"></i>Stop
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="video-wrapper">
+                            {% if current_source %}
+                            <img src="{{ url_for('video_feed') }}" class="video-feed" alt="Video Stream">
+                            <div class="source-badge">
+                                <div class="live-indicator"></div>
+                                <span>{{ source_type|capitalize }}: {{ current_source|truncate(40) }}</span>
+                            </div>
+                            {% else %}
+                            <div class="video-placeholder">
+                                <i class="fas fa-video-slash"></i>
+                                <h5 class="mt-3">Tidak Ada Sumber Video</h5>
+                                <p class="text-muted">Pilih sumber video di panel kanan untuk memulai</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Panel -->
+            <div class="col-lg-4">
+                <!-- Detail Per Kelas -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-list me-2"></i>Detail Per Kelas Kendaraan
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Jenis</th>
+                                        <th class="text-center">Naik</th>
+                                        <th class="text-center">Turun</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="counts-body">
+                                    <tr>
+                                        <td colspan="3" class="text-center py-4">
+                                            <div class="empty-state">
+                                                <i class="fas fa-inbox"></i>
+                                                <span>Menunggu data...</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Source Selection -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-plug me-2"></i>Pilih Sumber Video
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-pills flex-column gap-2" role="tablist">
+                            <li class="nav-item w-100" role="presentation">
+                                <button class="nav-link active w-100 justify-content-start" id="file-tab" data-bs-toggle="pill" 
+                                        data-bs-target="#tab-file" type="button" role="tab">
+                                    <i class="fas fa-file-video me-2"></i>File Video
+                                </button>
+                            </li>
+                            <li class="nav-item w-100" role="presentation">
+                                <button class="nav-link w-100 justify-content-start" id="youtube-tab" data-bs-toggle="pill" 
+                                        data-bs-target="#tab-youtube" type="button" role="tab">
+                                    <i class="fab fa-youtube me-2"></i>YouTube
+                                </button>
+                            </li>
+                            <li class="nav-item w-100" role="presentation">
+                                <button class="nav-link w-100 justify-content-start" id="cctv-tab" data-bs-toggle="pill" 
+                                        data-bs-target="#tab-cctv" type="button" role="tab">
+                                    <i class="fas fa-broadcast-tower me-2"></i>CCTV
+                                </button>
+                            </li>
+                            <li class="nav-item w-100" role="presentation">
+                                <button class="nav-link w-100 justify-content-start" id="camera-tab" data-bs-toggle="pill" 
+                                        data-bs-target="#tab-camera" type="button" role="tab">
+                                    <i class="fas fa-camera me-2"></i>Kamera
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content mt-3">
+                            <!-- File Upload -->
+                            <div class="tab-pane fade show active" id="tab-file" role="tabpanel">
+                                <form method="post" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <label class="form-label"><i class="fas fa-file me-1"></i>Upload Video</label>
+                                        <input type="file" name="video" class="form-control" 
+                                               accept="video/*" required>
+                                        <small class="text-muted d-block mt-2">Format: MP4, AVI, MKV, MOV (max 2GB)</small>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-upload me-2"></i>Upload & Proses
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- YouTube -->
+                            <div class="tab-pane fade" id="tab-youtube" role="tabpanel">
+                                <form method="post">
+                                    <div class="mb-3">
+                                        <label class="form-label"><i class="fas fa-link me-1"></i>URL YouTube</label>
+                                        <input type="url" name="youtube" class="form-control" 
+                                               placeholder="https://youtube.com/watch?v=..." required>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        <i class="fab fa-youtube me-2"></i>Load dari YouTube
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- CCTV -->
+                            <div class="tab-pane fade" id="tab-cctv" role="tabpanel">
+                                <form method="post">
+                                    <div class="mb-3">
+                                        <label class="form-label"><i class="fas fa-link me-1"></i>URL Stream</label>
+                                        <input type="url" name="cctv_url" class="form-control" 
+                                               placeholder="rtsp://... atau http://..." required>
+                                        <small class="text-muted d-block mt-2">Dukung: RTSP, HTTP, HTTPS</small>
+                                    </div>
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-broadcast-tower me-2"></i>Hubungkan CCTV
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- Camera -->
+                            <div class="tab-pane fade" id="tab-camera" role="tabpanel">
+                                <form method="post">
+                                    <div class="mb-3">
+                                        <label class="form-label"><i class="fas fa-camera me-1"></i>Pilih Kamera</label>
+                                        <select name="camera" class="form-select">
+                                            <option value="0">Kamera 0 (Default)</option>
+                                            <option value="1">Kamera 1</option>
+                                            <option value="2">Kamera 2</option>
+                                            <option value="3">Kamera 3</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-camera me-2"></i>Buka Kamera
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Update clock
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID');
+            document.getElementById('live-time').textContent = timeStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+        
+        // Fetch and update counts
+        async function updateCounts() {
+            try {
+                const res = await fetch('/api/counts');
+                const data = await res.json();
+                
+                let totalUp = 0, totalDown = 0;
+                const tbody = document.getElementById('counts-body');
+                
+                const entries = Object.entries(data);
+                
+                if (entries.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="3" class="text-center py-4">
+                                <div class="empty-state">
+                                    <i class="fas fa-inbox"></i>
+                                    <span>Belum ada data</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = '';
+                    entries.forEach(([cls, counts]) => {
+                        const up = counts.up || 0;
+                        const down = counts.down || 0;
+                        totalUp += up;
+                        totalDown += down;
+                        
+                        tbody.innerHTML += `
+                            <tr>
+                                <td><strong>${cls}</strong></td>
+                                <td class="text-center"><span class="badge-up">${up}</span></td>
+                                <td class="text-center"><span class="badge-down">${down}</span></td>
+                            </tr>
+                        `;
+                    });
+                }
+                
+                document.getElementById('total-up').textContent = totalUp;
+                document.getElementById('total-down').textContent = totalDown;
+                document.getElementById('total-vehicles').textContent = totalUp + totalDown;
+                
+            } catch (err) {
+                console.error('Error fetching counts:', err);
+            }
+        }
+        
+        // Stop processing
+        async function stopProcessing() {
+            if (confirm('Hentikan pemrosesan video?')) {
+                await fetch('/api/stop', { method: 'POST' });
+                location.reload();
+            }
+        }
+        
+        // Reset counter
+        async function resetCounter() {
+            if (confirm('Reset semua hitungan?')) {
+                await fetch('/api/reset', { method: 'POST' });
+                updateCounts();
+            }
+        }
+        
+        // Update every 1 second
+        setInterval(updateCounts, 1000);
+        updateCounts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Default configuration for Vehicle Counter Framework
+
+# Detection configuration
+detection:
+  model_path: "models/best.pt"
+  confidence_threshold: 0.35
+  device: "cpu"  # Change to "cuda" for GPU acceleration
+  classes: [2, 3, 5, 7]  # car, motorcycle, bus, truck (COCO classes)
+
+# Tracking configuration
+tracking:
+  max_disappeared: 30
+  max_distance: 50
+  tracker_type: "deepsort"
+
+# Counting configuration  
+counting:
+  line_position: 0.5  # Middle of frame (0.0 = top, 1.0 = bottom)
+  direction_threshold: 10  # Pixels to determine direction
+  batch_save_interval: 60  # Save to database every 60 seconds
+
+# Database configuration
+database:
+  host: "localhost"
+  port: 3306
+  user: "root"
+  password: ""
+  database: "hitung_kendaraan"
+  pool_size: 10
+  max_overflow: 20
+  pool_recycle: 3600
+
+# Web interface configuration
+web:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+  secret_key: "your-secret-key-change-in-production"
+  max_upload_size: 104857600  # 100MB in bytes
+
+# Stream configuration
+stream:
+  threaded: false
+  retry_attempts: 3
+  retry_delay: 2.0
+  buffer_size: 1

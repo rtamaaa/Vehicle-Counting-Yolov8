@@ -1,0 +1,19 @@
+# YOLOv8 Model Classes Configuration
+# Vehicle class names and their mapping
+
+names:
+  0: motor
+  1: mobil
+  2: bus
+  3: truk
+  4: lain_lain
+
+nc: 5  # Number of classes
+
+# Class aliases for display
+class_aliases:
+  motor: 'Sepeda Motor'
+  mobil: 'Mobil'
+  bus: 'Bus'
+  truk: 'Truk'
+  lain_lain: 'Lain-lain'
